@@ -2,7 +2,7 @@ name: tests
 on:
   pull_request:
   push:
-    branches: [main, "ci/github/**"]  # les autres branches « ci/… » sont pour Travis et CircleCI
+    branches: [main, "ci/github/**"]  # les branches « ci/circle/… » sont pour CircleCI
 permissions:
   contents: read
 jobs:
