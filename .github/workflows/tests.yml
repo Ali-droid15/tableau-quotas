@@ -1,5 +1,8 @@
 name: tests
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main, "ci/github/**"]  # les autres branches « ci/… » sont pour Travis et CircleCI
 permissions:
   contents: read
 jobs:

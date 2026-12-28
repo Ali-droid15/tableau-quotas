@@ -1,0 +1,17 @@
+# Ne réagit qu'aux branches « ci/circle/… » : un envoi ne lance qu'un seul service (voir atelier.py tests).
+version: 2.1
+jobs:
+  tests:
+    docker:
+      - image: cimg/python:3.13-node
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          command: sh ci.sh
+          no_output_timeout: 5m
+workflows:
+  tests:
+    when: pipeline.git.branch starts-with "ci/circle/"
+    jobs:
+      - tests

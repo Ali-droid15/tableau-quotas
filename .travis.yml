@@ -1,0 +1,13 @@
+# Ne réagit qu'aux branches « ci/travis/… » : un envoi ne lance qu'un seul service (voir atelier.py tests).
+if: type = push
+branches:
+  only:
+    - /^ci\/travis\//
+os: linux
+dist: jammy
+language: node_js
+node_js: lts/*
+install: skip
+script: sh ci.sh
+notifications:
+  email: false
