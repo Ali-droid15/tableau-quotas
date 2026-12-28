@@ -196,7 +196,8 @@ def lire_quotas(base, reponses, maintenant):
     for f, ia in FOURNISSEURS.items():
         usage = next((r["usage"] for r in reponses.get(f) or [] if isinstance(r, dict) and r.get("usage")), None)
         if not usage:
-            pannes.append(ia)
+            if any(q["ia"] == ia for q in connus.values()):
+                pannes.append(ia)
             continue
         fenetres = {**usage, **{x["id"]: x["window"] for x in usage.get("extraRateWindows") or []}}
         for id, fournisseur, cle, nom in QUOTAS:

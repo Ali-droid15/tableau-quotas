@@ -15,6 +15,17 @@ if [[ ${1-} == --retirer ]]; then
   exit
 fi
 
+manque=0
+if ! xcrun --find swiftc >/dev/null 2>&1; then
+  echo "Il manque les outils de compilation Apple (swiftc). Installe-les avec : xcode-select --install" >&2
+  manque=1
+fi
+if [[ ! -d /Applications/CodexBar.app ]]; then
+  echo "Il manque CodexBar dans /Applications. Installe-le avec : brew install --cask codexbar (ou sur https://codexbar.app)" >&2
+  manque=1
+fi
+if (( manque )); then exit 1; fi
+
 mkdir -p "$la" "$agents"
 # Compilé avant d'arrêter quoi que ce soit : si ça échoue, l'ancienne version continue de tourner
 neuf=$(mktemp)

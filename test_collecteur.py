@@ -71,7 +71,14 @@ class Quotas(Maison):
 
     def test_une_panne_des_le_premier_jour_ne_casse_rien(self):
         d = self.collecter({"claude": None, "antigravity": None, "copilot": None})
-        self.assertEqual((d["quotas"], d["pannes"]), ([], ["Claude", "Antigravity", "Copilot"]))
+        self.assertEqual((d["quotas"], d["pannes"]), ([], []))
+
+    def test_une_ia_jamais_vue_n_est_pas_en_panne(self):
+        d1 = self.collecter({"claude": CODEXBAR["claude"], "antigravity": None, "copilot": None})
+        self.assertEqual(d1["pannes"], [])
+        d2 = self.collecter({"claude": None, "antigravity": None, "copilot": None})
+        self.assertEqual(d2["pannes"], ["Claude"])
+        self.assertEqual([x["reste"] for x in d2["quotas"] if x["ia"] == "Claude"], [97, 19])
 
 
 class Prix(unittest.TestCase):
