@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Installe ou met à jour le tableau : relevé toutes les 10 minutes et résumé sur le fond d'écran.
-# ./installer.sh --retirer arrête tout et garde les chiffres.
+# zsh installer.sh --retirer arrête tout et garde les chiffres.
 # Copié hors du Bureau, car macOS en protège l'accès aux programmes lancés en arrière-plan.
 set -eu
 ici=${0:A:h}

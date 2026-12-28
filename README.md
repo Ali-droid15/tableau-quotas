@@ -38,7 +38,7 @@ Il faut un Mac et deux outils gratuits :
 Puis, dans le dossier du tableau :
 
 ```bash
-./installer.sh
+zsh installer.sh
 ```
 
 Le résumé apparaît sur le fond d'écran. Clique dessus pour ouvrir la page. Les chiffres se mettent à jour toutes les dix minutes.
@@ -46,7 +46,7 @@ Le résumé apparaît sur le fond d'écran. Clique dessus pour ouvrir la page. L
 Pour tout arrêter :
 
 ```bash
-./installer.sh --retirer
+zsh installer.sh --retirer
 ```
 
 Tes chiffres restent dans `~/Library/Application Support/Tableau quotas`. Supprime ce dossier pour tout effacer.

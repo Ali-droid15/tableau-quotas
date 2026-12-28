@@ -294,7 +294,7 @@ function dessiner() {
   if (vu === DONNEES.releve + vieux) return;  // ne touche à rien pendant que tu lis
   const premier = !vu;
   vu = DONNEES.releve + vieux;
-  $('vide').textContent = quotas.length || lignes.length ? '' : 'Aucun quota lisible. Vérifie que CodexBar est ouvert.';
+  $('vide').textContent = quotas.length ? '' : 'Aucun quota lisible. Ouvre CodexBar et vérifie que tes IA y sont connectées.';
   $('releve').textContent = demo ? 'Exemple avec des chiffres inventés' : `Relevé ${moment(releve)}${vieux ? ', les chiffres ont pu changer' : ''}`;
   $('releve').className = vieux ? 'vieux' : '';
   $('panne').textContent = pannes.length ? `Sans réponse au dernier relevé : ${pannes.join(', ')}.${quotas.length ? ' Le dernier chiffre connu reste affiché.' : ''}` : '';
