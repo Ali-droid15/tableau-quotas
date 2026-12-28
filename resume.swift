@@ -52,9 +52,12 @@ final class Resume: NSView {
         p.lineBreakMode = .byWordWrapping
         return NSAttributedString(string: s, attributes: [.font: NSFont.systemFont(ofSize: taille, weight: poids), .foregroundColor: c, .kern: serre, .paragraphStyle: p])
     }
-    var titre: NSAttributedString { texte(donnees.map { $0.conseil?.texte ?? "Ce qu’il te reste" } ?? "Les chiffres arrivent.", 19, .semibold) }
+    var titre: NSAttributedString { texte(donnees.map { $0.quotas.isEmpty ? "Aucun quota lisible. Ouvre CodexBar et vérifie que tes IA y sont connectées." : $0.conseil?.texte ?? "Ce qu’il te reste" } ?? "Les chiffres arrivent.", 19, .semibold) }
     var hauteurTitre: CGFloat { ceil(titre.boundingRect(with: NSSize(width: largeur - 2 * marge, height: 200), options: .usesLineFragmentOrigin).height) }
-    var hauteurVoulue: CGFloat { marge + hauteurTitre + 16 + hCuve + ecart + hRelais + ecart + hJours + 12 + 15 + marge - 6 }
+    // Pas de place vide pour les IA que tu n'as pas
+    var avecClaude: Bool { donnees?.quotas.contains { $0.ia == "Claude" } ?? false }
+    var avecRelais: Bool { donnees?.quotas.contains { $0.ia != "Claude" } ?? false }
+    var hauteurVoulue: CGFloat { marge + hauteurTitre + 16 + (avecClaude ? hCuve + ecart : 0) + (avecRelais ? hRelais + ecart : 0) + hJours + 12 + 15 + marge - 6 }
 
     func court(_ n: Double) -> String {
         let (v, u) = n >= 1e9 ? (n / 1e9, " Md") : n >= 1e6 ? (n / 1e6, " M") : n >= 1e3 ? (n / 1e3, " k") : (n, "")
@@ -108,7 +111,7 @@ final class Resume: NSView {
             let suite = q.prevision.map { $0.contains("tiens") ? "Tiendra jusque-là" : $0.replacingOccurrences(of: "À ce rythme, vide", with: "Sera vide") } ?? (q.reste < 1 ? "Vide" : "Trop tôt pour prévoir")
             texte(suite, 13, .medium).draw(at: NSPoint(x: r.minX + 17, y: r.maxY - 30))
         }
-        y += hCuve + ecart
+        if avecClaude { y += hCuve + ecart }
         // Une tuile par IA de relais, avec son quota le plus bas
         var relais: [(nom: String, q: Quota)] = []
         for q in d.quotas where q.ia != "Claude" {
@@ -122,7 +125,7 @@ final class Resume: NSView {
             texte("\(Int(x.q.reste.rounded())) %", 25, .bold, serre: -0.6).draw(at: NSPoint(x: r.minX + 14, y: r.minY + 26))
             texte(moment(x.q.revient), 11.5, .medium).draw(at: NSPoint(x: r.minX + 14, y: r.maxY - 25))
         }
-        y += hRelais + ecart
+        if avecRelais { y += hRelais + ecart }
         semaine(NSRect(x: marge, y: y, width: l, height: hJours), d.jours)
         y += hJours + 12
         if let releve = ISO8601DateFormatter().date(from: d.releve) {
