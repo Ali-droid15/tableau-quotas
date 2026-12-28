@@ -32,7 +32,7 @@ test('un seul jour se découpe en 24 heures', () => {
 test('modèles et projets sont classés par prix, un prix inconnu se signale', () => {
   const r = additionner(LIGNES, '2026-12-01', '2026-12-31');
   assert.deepEqual(r.modeles.map(m => [m.nom, m.prix, m.prixInconnu]), [['Opus 5.6', 11, false], ['Haiku 5.5', 3, false], ['Mystère', 0, true]]);
-  assert.deepEqual(r.projets.map(p => p.nom), ['A', 'B', 'Antigravity']);
+  assert.deepEqual(r.projets.map(p => [p.nom, p.prixInconnu]), [['A', false], ['B', false], ['Antigravity', true]]);
   assert.ok(r.prixInconnu);
 });
 

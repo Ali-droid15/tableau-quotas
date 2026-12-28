@@ -1,5 +1,5 @@
 """Tests du collecteur : une fausse maison, de fausses réponses, aucun vrai fichier lu."""
-import json, os, sqlite3, tempfile, time, unittest, unittest.mock
+import contextlib, io, json, os, sqlite3, tempfile, time, unittest, unittest.mock
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
@@ -79,6 +79,20 @@ class Quotas(Maison):
         d2 = self.collecter({"claude": None, "antigravity": None, "copilot": None})
         self.assertEqual(d2["pannes"], ["Claude"])
         self.assertEqual([x["reste"] for x in d2["quotas"] if x["ia"] == "Claude"], [97, 19])
+
+    def test_un_quota_qui_disparait_est_signale(self):
+        self.collecter()
+        d = self.collecter({**CODEXBAR, "claude": [{"usage": {**CODEXBAR["claude"][0]["usage"], "secondary": None}}]})
+        self.assertEqual(d["pannes"], ["Claude"])
+        self.assertIn(19, [x["reste"] for x in d["quotas"]])
+
+    def test_un_journal_au_format_inconnu_ne_bloque_rien(self):
+        self.ecrire(".claude/projects/x/a.jsonl", {"type": "assistant", "message": "texte", "usage": 1}, {"type": "assistant", "message": {"id": "m", "usage": "texte", "model": "claude-opus-5-6"}, "timestamp": "2026-12-27T10:00:00Z"})
+        self.ecrire(".copilot/session-state/x/events.jsonl", {"data": "modelMetrics", "modelMetrics": 1})
+        with contextlib.redirect_stderr(io.StringIO()) as journal:
+            d = self.collecter()
+        self.assertEqual((len(d["quotas"]), d["lignes"]), (7, []))
+        self.assertIn("lire_copilot", journal.getvalue())
 
 
 class Prix(unittest.TestCase):
@@ -252,6 +266,9 @@ class Conseils(unittest.TestCase):
 
     def test_tout_va_bien(self):
         self.assertEqual(self.conseil(), ("ok", "Tu as de la marge : continue avec Claude."))
+
+    def test_claude_vide_sans_aucune_autre_ia(self):
+        self.assertEqual(c.conseiller([quota("claude-5h", 0, "2026-12-29T23:00:00Z", 300)], le(29))["texte"], "Claude est vide jusqu’à minuit. C’est le moment d’une pause.")
 
     def test_claude_vide_envoie_vers_le_plus_plein(self):
         self.assertEqual(self.conseil(cinq=0), ("stop", "Claude est vide jusqu’à minuit. Passe à Gemini, il lui reste 90 %."))

@@ -1,13 +1,13 @@
 # Tableau quotas
 
-**Combien il te reste sur Claude, Gemini et Copilot, d'un coup d'œil. Sur ton Mac, gratuit, sans rien envoyer sur Internet.**
+**Combien il te reste sur Claude, Gemini et Copilot, d'un coup d'œil. Gratuit, sans compte à créer, et tes données restent sur ton Mac.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/sombre.jpg">
   <img src="images/clair.jpg" alt="La page avec des chiffres inventés : un réservoir par quota, qui se vide et change de couleur, puis l’utilisation des trente derniers jours">
 </picture>
 
-*In English: a macOS dashboard that shows what is left of your AI coding plans (Claude, Antigravity, Copilot) and what you spent them on. Local only, no account, no telemetry. The interface is in French; a translation is welcome.*
+*In English: a macOS dashboard that shows what is left of your AI coding plans (Claude, Antigravity, Copilot) and what you spent them on. No account, no telemetry: your data stays on your Mac. The interface is in French; a translation is welcome.*
 
 ## Ce que ça fait
 
@@ -57,9 +57,9 @@ Tes chiffres restent dans `~/Library/Application Support/Tableau quotas`. Suppri
 |---|---|
 | **Il ouvre** | Les journaux que tes IA gardent déjà sur ton Mac, et les pourcentages donnés par CodexBar. |
 | **Il en garde** | Les compteurs, les dates, le nom des modèles, le nom des dossiers et les titres que tu as donnés à tes conversations Claude. Jamais le texte des conversations. |
-| **Il envoie** | Rien. Si tu utilises le bloc iPhone, tes pourcentages passent par ton iCloud, sans aucun nom de projet. |
+| **Il envoie** | Rien, sauf si tu utilises le bloc iPhone : tes pourcentages passent alors par ton iCloud, sans aucun nom de projet. |
 
-CodexBar est un autre projet, avec ses propres règles : c'est lui qui interroge tes comptes.
+Pour connaître tes pourcentages, il faut bien demander à Claude, Google et GitHub. C'est CodexBar qui le fait, avec les comptes que tu y connectes. C'est un autre projet open source, avec ses propres règles.
 
 Le prix affiché n'est pas une facture. C'est ce que tu aurais payé sans abonnement, aux tarifs publics de décembre 2026.
 

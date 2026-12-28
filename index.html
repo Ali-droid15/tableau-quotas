@@ -196,10 +196,12 @@ function tableau(titre, entetes, lignes) {
   return [el('h3', '', titre), el('table', '', el('thead', '', el('tr', '', ...entetes.map(t => el('th', '', t)))), el('tbody', '', ...lignes.map(l => el('tr', '', ...l.map(x => el('td', '', x))))))];
 }
 
+const bornee = id => { const { value, min, max } = $(id); return value < min ? min : value > max ? max : value; };  // une date tapée à la main ignore min et max
+
 function dessinerUtilisation() {
   const choix = document.querySelector('[name=periode]:checked').value, { lignes } = DONNEES;
   $('dates').hidden = choix !== 'dates';
-  const { du, au } = choix === 'dates' ? { du: $('du').value, au: $('au').value } : dernierJours(+choix);
+  const { du, au } = choix === 'dates' ? { du: bornee('du'), au: bornee('au') } : dernierJours(+choix);
   const r = additionner(lignes, du, au), max = Math.max(...r.colonnes.map(c => c[r.mesure])), parHeure = du === au, parts = c => r.prix ? c.projets : c.jetons;
   if (!r.reponses) {
     $('bilan').replaceChildren(el('h3', '', du > au ? 'La première date est après la seconde.' : 'Aucune utilisation sur cette période.'));
@@ -209,7 +211,7 @@ function dessinerUtilisation() {
   }
   $('projets').parentElement.hidden = false;
   $('gourmandes').hidden = !r.conversations.length;
-  const cout = n => r.mesure === 'prix' ? dollars(n) : r.prixInconnu ? 'prix inconnu' : 'gratuit';
+  const cout = x => x.prix ? dollars(x.prix) : x.prixInconnu ? 'prix inconnu' : 'gratuit';
   const grand = (chiffre, mot) => el('div', '', el('b', '', chiffre), el('span', '', mot));
   const pic = r.colonnes.reduce((a, b) => b[r.mesure] > a[r.mesure] ? b : a), quand = c => parHeure ? `${+c.cle.slice(11)}\u00a0h` : jour(midi(c.cle));
   const lecture = el('div', '', el('p'), el('p', 'douce'));
@@ -238,18 +240,18 @@ function dessinerUtilisation() {
     el('p', 'detail douce', `${court(r.relu)} relus de mémoire, ${court(r.memoire)} mis en mémoire, ${court(r.neuf)} nouveaux, ${court(r.sortie)} écrits par les IA.`),
     lecture, graphique, el('div', 'bornes douce', borne(r.colonnes[0]), borne(r.colonnes.at(-1))));
 
-  const reste = r.projets.slice(7), vus = [...r.projets.slice(0, 7), ...(reste.length ? [{ nom: 'Tous les autres', prix: reste.reduce((s, p) => s + p.prix, 0), tokens: reste.reduce((s, p) => s + p.tokens, 0) }] : [])];
+  const reste = r.projets.slice(7), vus = [...r.projets.slice(0, 7), ...(reste.length ? [{ nom: 'Tous les autres', prix: reste.reduce((s, p) => s + p.prix, 0), tokens: reste.reduce((s, p) => s + p.tokens, 0), prixInconnu: reste.some(p => p.prixInconnu) }] : [])];
   const plus = Math.max(...vus.map(p => p.prix)) || 1;
   $('projets').replaceChildren(...tableau('Par projet', ['Projet', 'Tokens', 'Prix API'], vus.map(p => {
     const barre = peint(el('div', 'jauge'), couleur(p.nom));
     barre.style.width = p.prix / plus * 100 + '%';
-    return [el('div', '', p.nom, barre), court(p.tokens), cout(p.prix)];
+    return [el('div', '', p.nom, barre), court(p.tokens), cout(p)];
   })));
   $('modeles').replaceChildren(...tableau('Par modèle', ['Modèle', 'Réponses', 'Tokens', 'Prix API'], r.modeles.map(m => [
-    m.ia === 'Claude' ? m.nom : el('div', '', m.nom, el('div', 'douce', `dans ${m.ia}`)), m.reponses.toLocaleString('fr-FR'), court(m.tokens), m.prixInconnu ? 'prix inconnu' : m.prix ? dollars(m.prix) : 'gratuit'])),
+    m.ia === 'Claude' ? m.nom : el('div', '', m.nom, el('div', 'douce', `dans ${m.ia}`)), m.reponses.toLocaleString('fr-FR'), court(m.tokens), cout(m)])),
     ...(DONNEES.conseil_modele ? [el('p', 'astuce douce', DONNEES.conseil_modele.texte)] : []));
   $('gourmandes').replaceChildren(...tableau('Les conversations les plus gourmandes', ['Conversation', 'Réponses', 'Tokens', 'Prix API'], r.conversations.slice(0, 5).map(c => [
-    el('div', '', DONNEES.titres[c.numero] ?? 'Sans titre', el('div', 'douce', c.projet)), c.reponses.toLocaleString('fr-FR'), court(c.tokens), cout(c.prix)])),
+    el('div', '', DONNEES.titres[c.numero] ?? 'Sans titre', el('div', 'douce', c.projet)), c.reponses.toLocaleString('fr-FR'), court(c.tokens), cout(c)])),
     el('p', 'astuce douce', 'Claude relit toute la conversation à chaque message. Pour un nouveau sujet, une nouvelle conversation pèse beaucoup moins.'));
   $('note').textContent = `Ce n’est pas une facture : tu paies seulement tes abonnements. Le prix est calculé réponse par réponse avec les tarifs publics de l’API au 27 décembre 2026, en dollars et sans taxes.${r.prixInconnu ? ' Les modèles au prix inconnu ne sont pas dans le total.' : ''}`;
 }

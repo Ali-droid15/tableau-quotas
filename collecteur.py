@@ -2,7 +2,7 @@
 
 Écrit dans son propre dossier : donnees.js (pour la page du Mac), iphone.json (sans aucun nom), bureau.json (le même, plus les alertes à envoyer et sept jours de totaux) et memoire.db (ce qui est déjà lu).
 """
-import json, math, os, re, sqlite3, subprocess
+import json, math, os, re, sqlite3, subprocess, traceback
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
@@ -127,7 +127,8 @@ def conseiller(quotas, maintenant):
     if vides:
         retour = max((recharge(q) for q in vides if q["revient"]), default=None)
         debut = f"Claude est vide jusqu’à {moment(retour, maintenant, '')}" if retour else "Claude est vide"
-        return {"etat": "stop", "texte": f"{debut}. Passe à {relais}, il lui reste {reste_relais} %." if vers else f"{debut}, et les autres IA aussi. C’est le moment d’une pause."}
+        aussi = ", et les autres IA aussi" if relais else ""
+        return {"etat": "stop", "texte": f"{debut}. Passe à {relais}, il lui reste {reste_relais} %." if vers else f"{debut}{aussi}. C’est le moment d’une pause."}
     if min(q["reste"] for q in claude) < RESERVE:
         return {"etat": "attention", "texte": "Claude est sur la réserve. Garde-le pour l’important" + (f" et confie le reste à {vers}." if vers else ".")}
     for q in reversed(claude):  # la semaine d'abord : c'est elle qui bloque le plus longtemps
@@ -202,7 +203,11 @@ def lire_quotas(base, reponses, maintenant):
         fenetres = {**usage, **{x["id"]: x["window"] for x in usage.get("extraRateWindows") or []}}
         for id, fournisseur, cle, nom in QUOTAS:
             w = fenetres.get(cle)
-            if fournisseur != f or not w or w.get("usedPercent") is None:
+            if fournisseur != f:
+                continue
+            if not w or w.get("usedPercent") is None:
+                if id in connus and ia not in pannes:
+                    pannes.append(ia)  # l'ancien chiffre reste affiché : il faut le dire
                 continue
             reste, avant = max(0, round(100 - w["usedPercent"], 1)), connus.get(id, {}).get("bas", False)
             # Une fois sur la réserve, on attend 80 % pour dire « rechargé » : pas d'alerte à chaque aller-retour autour de 20 %
@@ -278,9 +283,11 @@ def lire_claude(base, maison):
             if b'"usage"' not in l or b'"assistant"' not in l:
                 continue
             o = en_json(l)
-            m = o.get("message") or {}
+            m = o.get("message")
+            if not isinstance(m, dict):
+                continue
             u, modele = m.get("usage"), m.get("model") or ""
-            if o.get("type") == "assistant" and u and m.get("id") and o.get("timestamp") and modele.startswith("claude-"):
+            if o.get("type") == "assistant" and isinstance(u, dict) and m.get("id") and o.get("timestamp") and modele.startswith("claude-"):
                 noter(base, m["id"], secondes(o["timestamp"]), "Claude", projet(o.get("cwd"), maison), modele, o.get("sessionId") or f.stem,
                       neuf=u.get("input_tokens"), relu=u.get("cache_read_input_tokens"), memoire=u.get("cache_creation_input_tokens"), sortie=u.get("output_tokens"),
                       une_heure=(u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens") or 0)
@@ -372,7 +379,10 @@ def collecter(maison, sortie, codexbar, maintenant):
                     reponses integer, neuf integer, relu integer, memoire integer, sortie integer, prix real);""")
             quotas, pannes, alertes = lire_quotas(base, codexbar, maintenant)
             for lire in (lire_claude, lire_antigravity, lire_copilot, lire_opencode):
-                lire(base, maison)
+                try:
+                    lire(base, maison)
+                except (AttributeError, KeyError, TypeError, ValueError):  # une IA a changé son journal : les quotas et les autres IA continuent
+                    traceback.print_exc()
             lignes, titres = par_heure(base)
             semaine = dict(base.execute("select modele, sum(prix) from reponses where ia='Claude' and prix is not null and quand>? group by 1", (maintenant.timestamp() - 7 * 86400,)))
     finally:

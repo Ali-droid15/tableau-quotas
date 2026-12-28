@@ -20,16 +20,16 @@ function additionner(lignes, du, au) {
   const cles = parHeure ? Array.from({ length: 24 }, (_, h) => `${du}T${String(h).padStart(2, '0')}`) : joursEntre(du, au);
   const total = { reponses: 0, neuf: 0, relu: 0, memoire: 0, sortie: 0, tokens: 0, prix: 0, prixInconnu: false };
   const colonnes = new Map(cles.map(cle => [cle, { cle, tokens: 0, prix: 0, projets: Object.create(null), jetons: Object.create(null) }])), modeles = new Map(), projets = new Map(), conversations = new Map();
-  const dans = (carte, cle, base) => carte.get(cle) ?? carte.set(cle, { ...base, reponses: 0, tokens: 0, prix: 0 }).get(cle);
+  const dans = (carte, cle, base) => carte.get(cle) ?? carte.set(cle, { ...base, reponses: 0, tokens: 0, prix: 0, prixInconnu: false }).get(cle);
   for (const [heure, ia, projet, modele, reponses, neuf, relu, memoire, sortie, prix, conversation] of lignes) {
     const colonne = colonnes.get(parHeure ? heure : heure.slice(0, 10));
     if (!colonne) continue;
     const nom = projet ?? ia, tokens = neuf + relu + memoire + sortie;
     for (const [cle, n] of Object.entries({ reponses, neuf, relu, memoire, sortie, tokens, prix: prix ?? 0 })) total[cle] += n;
     if (prix === null) total.prixInconnu = true;
-    const m = dans(modeles, ia + modele, { ia, nom: modele, prixInconnu: prix === null });
+    const m = dans(modeles, ia + modele, { ia, nom: modele });
     const c = conversation == null ? [] : [dans(conversations, conversation, { numero: conversation, projet: nom })];
-    for (const x of [m, dans(projets, nom, { nom }), ...c]) { x.reponses += reponses; x.tokens += tokens; x.prix += prix ?? 0; }
+    for (const x of [m, dans(projets, nom, { nom }), ...c]) { x.reponses += reponses; x.tokens += tokens; x.prix += prix ?? 0; x.prixInconnu ||= prix === null; }
     colonne.tokens += tokens;
     colonne.prix += prix ?? 0;
     colonne.projets[nom] = (colonne.projets[nom] ?? 0) + (prix ?? 0);

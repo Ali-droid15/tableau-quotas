@@ -19,7 +19,7 @@ DONNEES = (() => {
   const sujets = ['Refaire la page d’accueil', 'Corriger le formulaire', 'Trier les trajets par heure', 'Relire le chapitre 2', 'Ajouter les notifications', 'Trouver le bug du dimanche', 'Rendre la carte plus rapide', 'Préparer la démonstration'];
   const lignes = [], titres = [];
   for (let j = 29; j >= 0; j--) {
-    const jour = dans(-24 * j), calme = [0, 6].includes(jour.getDay());
+    const jour = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() - j, 12), calme = [0, 6].includes(jour.getDay());
     for (let n = Math.floor(hasard() * (calme ? 3 : 7)); n >= 0; n--) {
       const [modele, ia, entree, relecture, ecriture] = parmi(modeles), h = j ? 9 + Math.floor(hasard() * 13) : Math.floor(hasard() * (maintenant.getHours() + 1));
       const reponses = 4 + Math.floor(hasard() * 40), neuf = Math.floor(reponses * 900 * hasard()), relu = Math.floor(reponses * 9e4 * (.3 + hasard())), memoire = ia === 'Claude' ? Math.floor(reponses * 5e3 * hasard()) : 0, sortie = Math.floor(reponses * 1100 * (.3 + hasard()));

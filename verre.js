@@ -81,7 +81,7 @@ function preparerVerre(toile) {
   const gl = toile.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true });
   if (!gl) return null;
   const programme = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, '#version 300 es\nin vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'], [gl.FRAGMENT_SHADER, NUANCEUR]]) {
+  for (const [type, source] of [[gl.VERTEX_SHADER, '#version 300 es\nlayout(location = 0) in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'], [gl.FRAGMENT_SHADER, NUANCEUR]]) {
     const s = gl.createShader(type);
     gl.shaderSource(s, source);
     gl.compileShader(s);

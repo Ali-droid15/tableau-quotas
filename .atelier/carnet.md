@@ -6,7 +6,7 @@ Ce carnet est public. Il raconte le projet à ceux qui le reprennent, humains ou
 Montrer ce qu'il reste sur tes abonnements IA (Claude, Antigravity, Copilot) et à quoi ils ont servi. Tout reste sur ton Mac. Pour des étudiants et des curieux qui n'ouvrent jamais le terminal une fois l'installation faite.
 
 ## Choix faits, et pourquoi
-- **Vie privée d'abord.** Le collecteur ouvre les journaux des IA et n'en garde que des compteurs, des dates, des noms de modèles et de dossiers. Jamais le texte des conversations. Seule exception : le titre donné à une conversation Claude. Rien ne part sur Internet.
+- **Vie privée d'abord.** Le collecteur ouvre les journaux des IA et n'en garde que des compteurs, des dates, des noms de modèles et de dossiers. Jamais le texte des conversations. Seule exception : le titre donné à une conversation Claude. Le tableau n'envoie rien sur Internet ; c'est CodexBar qui interroge les comptes.
 - **Les noms de projets restent sur le Mac.** `pour_iphone()` liste à la main ce qui peut sortir. Ne jamais y recopier tout le dictionnaire. Le fond d'écran non plus n'affiche aucun nom : tout le monde le voit.
 - **Aucune dépendance.** Le Python du Mac, une page HTML, un petit programme Swift. Rien à mettre à jour.
 - **CodexBar lit les quotas.** Il sait déjà le faire pour des dizaines d'IA. On ne recopie que les compteurs, jamais le compte ni l'adresse.
@@ -25,14 +25,16 @@ Pour voir la page sans rien installer : ouvrir `index.html?demo` (faux chiffres 
 - Après un changement de prix dans `PRIX`, effacer `memoire.db` pour tout recalculer.
 
 ## En cours
-- Préparer la première version publique : page de démonstration, mode d'emploi, licence.
-Outils : aucun
+Rien.
 
 ## À faire
 - [ ] Ajouter Codex (ChatGPT) : CodexBar sait le lire, il manque une ligne dans `FOURNISSEURS` et deux dans `QUOTAS`, à vérifier avec un vrai compte.
 - [ ] Traduire la page en anglais.
 - [ ] Essayer le bloc iPhone sur un vrai iPhone.
+- [ ] Si le journal d'Antigravity ou de Copilot est vidé puis réécrit au même endroit, deux réponses peuvent être confondues. Jamais vu : ces outils créent un fichier par conversation.
+- [ ] Vitesse : `donnees.js` garde tout l'historique. Au bout de quelques années, il faudra regrouper les vieux mois.
 - [ ] Vitesse : `lire_opencode()` relit toute la table à chaque relevé. Sans importance sous quelques milliers de messages.
 
 ## Fait
+- Première version publique : exemple avec des chiffres inventés, mode d'emploi, licence, installation qui explique ce qui manque, écrans adaptés à ceux qui n'ont pas toutes les IA. Relue par Copilot, Vibe et OpenCode.
 - Page complète, résumé du fond d'écran avec alertes, bloc iPhone, mise à jour toutes les dix minutes.
