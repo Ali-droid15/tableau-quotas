@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes quotas IA</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --encre: light-dark(#071c30, #f4f9fe);
+  --douce: light-dark(#34495e, #b9c9d9);
+  --vitre: light-dark(rgb(255 255 255 / .72), rgb(12 20 31 / .72));
+  --trait: light-dark(rgb(7 28 48 / .14), rgb(255 255 255 / .16));
+  --alerte: light-dark(#a33208, #ffb48a);
+  /* Une couleur fixe par projet, dans un ordre lisible par tous les yeux */
+  --c0: light-dark(#257de0, #338ced); --c1: light-dark(#f47230, #e76624); --c2: light-dark(#00b894, #00a888); --c3: light-dark(#f2a600, #d28e05);
+  --c4: light-dark(#ee7fac, #e24d8b); --c5: light-dark(#008a17, #0aac23); --c6: light-dark(#6a4ce2, #9887ef); --c7: light-dark(#ec4647, #eb6263);
+  --autre: light-dark(#8b9bab, #6f8193);
+}
+* { box-sizing: border-box; margin: 0; }
+body { color: var(--encre); background: light-dark(#dceaf5, #0a1420); font: 16px/1.45 system-ui, sans-serif; padding: clamp(16px, 3.2vw, 44px); position: relative; accent-color: var(--c0); }
+#toile { position: absolute; inset: 0; width: 100%; z-index: -1; }
+main { max-width: 1180px; margin: auto; }
+h1, h2 { font-size: 30px; font-weight: 700; letter-spacing: -.022em; line-height: 1.15; }
+h3 { font-size: 19px; font-weight: 650; letter-spacing: -.01em; line-height: 1.25; }
+.haut { display: flex; justify-content: space-between; align-items: end; gap: 8px 40px; margin-bottom: 22px; }
+.haut h1 { max-width: 34ch; text-wrap: balance; }
+.haut p { flex: none; }
+.haut p { color: var(--douce); font-weight: 500; }
+.haut p.vieux, #panne { color: var(--alerte); font-weight: 600; }
+#panne { margin: -8px 0 18px; }
+#panne:empty, #vide:empty { display: none; }
+
+/* Les réservoirs. Le verre et le liquide sont peints par verre.js, à l'emplacement de chaque [data-verre]. */
+.grands { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+.petits { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; }
+.petits .cuve { flex: 1 1 150px; }
+.cuve { position: relative; border-radius: 34px; padding: 22px; display: flex; flex-direction: column; min-height: 214px; }
+.cuve p { font-size: 15px; font-weight: 500; }
+.cuve .nombre { margin-top: auto; font-size: 50px; font-weight: 700; letter-spacing: -.045em; line-height: 1; }
+.cuve .nombre small { font-size: .5em; font-weight: 600; letter-spacing: 0; margin-left: .12em; }
+.cuve .retour { font-size: 14px; line-height: 1.35; min-height: 2.7em; margin-top: 8px; }
+.grands .cuve { border-radius: 48px; padding: 32px 38px; min-height: 330px; }
+.grands h3 { font-size: 24px; }
+.grands .cuve p { font-size: 17px; }
+.grands .cuve .nombre { font-size: clamp(88px, 13.5vw, 172px); }
+.grands .cuve .retour { min-height: 0; margin-top: 12px; }
+.grands .cuve .retour + .retour { margin-top: 2px; }
+.reserve { position: absolute; right: 0; bottom: 20%; width: 13px; border-top: 2px solid var(--encre); opacity: .7; }
+.grands .reserve { width: 40px; }
+.grands .reserve::after { content: 'réserve'; position: absolute; right: 50px; top: -.85em; font-size: 14px; font-weight: 600; }
+
+.periode { margin: 60px 0 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 24px; }
+.choix { border: 0; padding: 5px; border-radius: 99px; display: grid; grid-template-columns: repeat(4, 112px); position: relative; }
+.choix::before { content: ''; position: absolute; inset: 5px auto 5px 5px; width: 112px; border-radius: 99px; background: light-dark(rgb(255 255 255 / .92), rgb(255 255 255 / .2)); box-shadow: 0 2px 8px rgb(7 28 48 / .16), inset 0 0 0 .5px var(--trait); translate: calc(112px * var(--rang, 0)); transition: translate .38s cubic-bezier(.3, 1.35, .5, 1); }
+.choix:has(label:nth-of-type(2) :checked) { --rang: 1; } .choix:has(label:nth-of-type(3) :checked) { --rang: 2; } .choix:has(label:nth-of-type(4) :checked) { --rang: 3; }
+.choix label { position: relative; text-align: center; padding: 9px 0; font-weight: 600; font-size: 15px; border-radius: 99px; cursor: pointer; }
+.choix input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.choix label:has(:focus-visible) { outline: 3px solid var(--c0); outline-offset: 1px; }
+.dates { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px 14px; margin-bottom: 20px; font-weight: 500; }
+.dates input { font: inherit; color: inherit; margin-left: 8px; padding: 7px 12px; border-radius: 12px; border: 1px solid var(--trait); background: var(--vitre); }
+
+.panneau { border-radius: 40px; padding: clamp(22px, 3vw, 36px); }
+.totaux { display: flex; flex-wrap: wrap; gap: 22px 56px; align-items: end; }
+.totaux b { display: block; font-size: 38px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.totaux div:first-child b { font-size: clamp(56px, 7vw, 84px); letter-spacing: -.03em; }
+.totaux span, .douce { color: var(--douce); font-weight: 500; }
+.detail { margin-top: 18px; }
+/* Toujours deux lignes : si la hauteur changeait, les barres bougeraient sous la souris et la lecture sauterait d'un jour à l'autre */
+#lecture { margin-top: 28px; }
+#lecture p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lecture p:first-child { font-weight: 650; }
+.colonnes { display: flex; height: 210px; margin-top: 10px; border-bottom: 1px solid var(--trait); }
+.colonnes > div { flex: 1; min-width: 0; padding: 0 var(--ecart); display: flex; flex-direction: column-reverse; gap: 2px; }
+.colonnes i { min-height: 2px; background: var(--c); border-radius: 3px; }
+.colonnes i:last-child { border-radius: 7px 7px 3px 3px; }
+.colonnes:hover > div:not(:hover) { opacity: .45; }
+.bornes { display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; }
+.deux { display: grid; grid-template-columns: 1fr 1.1fr; gap: 20px; margin-top: 20px; align-items: start; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th { font-size: 14px; font-weight: 500; color: var(--douce); padding: 4px 0 8px; text-align: left; }
+td { padding: 10px 0; border-top: 1px solid var(--trait); font-weight: 500; vertical-align: top; }
+th:not(:first-child), td:not(:first-child) { text-align: right; padding-left: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td:first-child { overflow-wrap: anywhere; }
+td:last-child { font-weight: 650; }
+.jauge { height: 7px; border-radius: 9px; background: var(--c); margin-top: 7px; min-width: 7px; }
+#gourmandes { margin-top: 20px; }
+.astuce { margin-top: 16px; max-width: 74ch; }
+[hidden] { display: none !important; }
+.note { max-width: 74ch; margin: 32px 0 8px; font-size: 15px; color: var(--douce); font-weight: 500; }
+
+/* Sans carte graphique, ou si tu as réduit la transparence dans les réglages du Mac */
+.sans-verre #toile { display: none; }
+.sans-verre [data-verre] { background: var(--vitre); box-shadow: 0 10px 30px rgb(7 28 48 / .12); }
+.sans-verre .cuve { background: linear-gradient(to top, var(--liquide) calc(var(--niveau) * 100%), var(--vitre) 0); }
+
+@media (max-width: 900px) {
+  .deux { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .grands { grid-template-columns: 1fr; gap: 14px; }
+  .grands .cuve { min-height: 230px; border-radius: 38px; padding: 24px 26px; }
+  .petits, .deux { gap: 14px; margin-top: 14px; }
+  .grands .reserve { width: 13px; }
+  .grands .reserve::after { content: none; }
+  .haut { display: block; }
+  .haut p { margin-top: 8px; }
+  h1, h2 { font-size: 26px; }
+  #gourmandes { margin-top: 14px; }
+  .choix { grid-template-columns: repeat(4, 1fr); width: 100%; }
+  .choix::before { width: calc((100% - 10px) / 4); translate: calc(100% * var(--rang, 0)); }
+  .choix label { font-size: 14px; }
+  .totaux { gap: 18px 34px; }
+  .totaux b { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .choix::before { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="toile" aria-hidden="true"></canvas>
+<main>
+  <header class="haut"><h1 id="conseil">Ce qu’il te reste</h1><p id="releve"></p></header>
+  <p id="panne"></p>
+  <p id="vide">Les chiffres arrivent. Ils apparaîtront ici tout seuls après le premier relevé.</p>
+  <section class="grands" id="claude" aria-label="Claude"></section>
+  <section class="petits" id="secours" aria-label="Les IA qui peuvent prendre le relais"></section>
+  <div id="utilisation" hidden>
+    <div class="periode">
+      <h2>Ce que tu as utilisé</h2>
+      <fieldset class="choix" id="choix" data-verre aria-label="Période">
+        <label><input type="radio" name="periode" value="1">Aujourd’hui</label><label><input type="radio" name="periode" value="7">7 jours</label><label><input type="radio" name="periode" value="30" checked>30 jours</label><label><input type="radio" name="periode" value="dates">Dates</label>
+      </fieldset>
+    </div>
+    <div class="dates" id="dates" hidden><label>Du<input type="date" id="du" required></label><label>au<input type="date" id="au" required></label></div>
+    <section class="panneau" id="bilan" data-verre></section>
+    <div class="deux"><section class="panneau" id="projets" data-verre></section><section class="panneau" id="modeles" data-verre></section></div>
+    <section class="panneau" id="gourmandes" data-verre></section>
+    <p class="note" id="note"></p>
+  </div>
+</main>
+<script src="calculs.js"></script>
+<script src="verre.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const court = (n, chiffres = 3) => n.toLocaleString('fr-FR', { notation: 'compact', maximumSignificantDigits: chiffres });
+const dollars = n => (n > 0 && n < .01 ? 'moins de 0,01' : n.toLocaleString('fr-FR', n < 100 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 })) + '\u00a0$';
+const heure = d => d.getHours() + '\u00a0h' + (d.getMinutes() ? '\u00a0' + String(d.getMinutes()).padStart(2, '0') : '');
+const jour = (d, options = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('fr-FR', options).replace(/\b1 /, '1er ');
+const midi = cle => new Date(cle + 'T12:00');
+
+function el(balise, classe, ...enfants) {  // du texte, jamais du HTML : un nom de dossier peut contenir n'importe quoi
+  const e = document.createElement(balise);
+  if (classe) e.className = classe;
+  e.append(...enfants);
+  return e;
+}
+
+function moment(date) {
+  const ecart = Math.round((new Date(date).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+  return (ecart === 0 ? '' : ecart === 1 ? 'demain ' : ecart === -1 ? 'hier ' : jour(date) + ' ') + 'à\u00a0' + heure(date);
+}
+
+function retour(q) {
+  if (!q.revient) return 'Pas encore entamé';
+  const d = new Date(q.revient);
+  return d < new Date() ? `Rechargé ${moment(d)}, nouveau chiffre au prochain relevé` : `Se recharge ${moment(d)}`;
+}
+
+const sombre = matchMedia('(prefers-color-scheme: dark)');
+const eau = reste => sombre.matches ? `oklch(.56 .14 ${teinte(reste)})` : `oklch(.88 .115 ${teinte(reste)})`;
+// En profondeur, les couleurs froides vont vers le bleu et les chaudes vers le rouge : jamais de kaki
+const eauProfonde = reste => { const t = teinte(reste), p = t + (t > 110 ? 13 : -18); return sombre.matches ? `oklch(.41 .12 ${p})` : `oklch(.77 .13 ${p})`; };
+
+function cuve(q) {
+  const [nom, fenetre] = q.nom.split(', ');
+  const nombre = el('p', 'nombre', String(Math.round(q.reste)), el('small', '', '%'));
+  const etat = q.reste < 1 ? 'Vide. ' : q.reste < 20 ? 'Sur la réserve. ' : '';
+  const c = el('article', 'cuve', el('h3', '', nom), el('p', '', fenetre[0].toUpperCase() + fenetre.slice(1)), nombre, el('p', 'retour', etat + retour(q)));
+  // dans les petits réservoirs, la prévision ne s'affiche que si elle prévient de quelque chose
+  if (q.ia === 'Claude') c.append(el('p', 'retour', q.prevision ?? (q.revient && q.reste >= 1 ? 'Trop tôt pour prévoir la suite' : '\u00a0')));
+  else if (q.prevision?.includes('vide')) c.append(el('p', 'retour', q.prevision));
+  c.append(el('span', 'reserve'));
+  c.dataset.verre = '';
+  c.dataset.reste = q.reste;
+  c.style.setProperty('--niveau', q.reste / 100);
+  c.style.setProperty('--liquide', eau(q.reste));
+  return c;
+}
+
+let rangs = new Map();  // la couleur suit le projet, pas son classement du moment
+const couleur = nom => rangs.get(nom) < 8 ? `var(--c${rangs.get(nom)})` : 'var(--autre)';
+const peint = (e, c) => { e.style.setProperty('--c', c); return e; };
+
+function tableau(titre, entetes, lignes) {
+  return [el('h3', '', titre), el('table', '', el('thead', '', el('tr', '', ...entetes.map(t => el('th', '', t)))), el('tbody', '', ...lignes.map(l => el('tr', '', ...l.map(x => el('td', '', x))))))];
+}
+
+function dessinerUtilisation() {
+  const choix = document.querySelector('[name=periode]:checked').value, { lignes } = DONNEES;
+  $('dates').hidden = choix !== 'dates';
+  const { du, au } = choix === 'dates' ? { du: $('du').value, au: $('au').value } : dernierJours(+choix);
+  const r = additionner(lignes, du, au), max = Math.max(...r.colonnes.map(c => c[r.mesure])), parHeure = du === au, parts = c => r.prix ? c.projets : c.jetons;
+  if (!r.reponses) {
+    $('bilan').replaceChildren(el('h3', '', du > au ? 'La première date est après la seconde.' : 'Aucune utilisation sur cette période.'));
+    $('projets').parentElement.hidden = $('gourmandes').hidden = true;
+    $('note').textContent = '';
+    return;
+  }
+  $('projets').parentElement.hidden = false;
+  $('gourmandes').hidden = !r.conversations.length;
+  const cout = n => r.mesure === 'prix' ? dollars(n) : r.prixInconnu ? 'prix inconnu' : 'gratuit';
+  const grand = (chiffre, mot) => el('div', '', el('b', '', chiffre), el('span', '', mot));
+  const pic = r.colonnes.reduce((a, b) => b[r.mesure] > a[r.mesure] ? b : a), quand = c => parHeure ? `${+c.cle.slice(11)}\u00a0h` : jour(midi(c.cle));
+  const lecture = el('div', '', el('p'), el('p', 'douce'));
+  lecture.id = 'lecture';
+  const lire = c => {
+    lecture.firstChild.textContent = quand(c)[0].toUpperCase() + quand(c).slice(1) + (c === pic ? `, ${parHeure ? 'l’heure' : 'le jour'} le plus chargé` : '');
+    lecture.lastChild.textContent = c.tokens ? `${r.prix ? dollars(c.prix) + ', ' : ''}${court(c.tokens)} tokens, surtout ${Object.entries(parts(c)).sort((a, b) => b[1] - a[1])[0][0]}` : 'Aucune utilisation';
+  };
+  lire(pic);
+  const graphique = el('div', 'colonnes', ...r.colonnes.map(c => {
+    const pile = el('div', '', ...Object.entries(parts(c)).filter(([, p]) => p > max / 200).sort((a, b) => rangs.get(a[0]) - rangs.get(b[0])).map(([nom, p]) => {
+      const part = peint(el('i'), couleur(nom));
+      part.style.height = p / max * 100 + '%';
+      return part;
+    }));
+    pile.onpointerenter = () => lire(c);
+    return pile;
+  }));
+  graphique.style.setProperty('--ecart', r.colonnes.length > 100 ? '.5px' : r.colonnes.length > 40 ? '1px' : '3px');
+  graphique.onpointerleave = () => lire(pic);
+  graphique.role = 'img';
+  graphique.ariaLabel = [...lecture.children].map(p => p.textContent).join(' : ');
+  const borne = c => el('span', '', parHeure ? `${+c.cle.slice(11)}\u00a0h` : jour(midi(c.cle), { day: 'numeric', month: 'long' }));
+  $('bilan').replaceChildren(
+    el('div', 'totaux', ...(r.mesure === 'prix' ? [grand(dollars(r.prix), 'le prix si tu étais passé par l’API')] : []), grand(court(r.tokens), 'tokens'), grand(r.reponses.toLocaleString('fr-FR'), 'réponses')),
+    el('p', 'detail douce', `${court(r.relu)} relus de mémoire, ${court(r.memoire)} mis en mémoire, ${court(r.neuf)} nouveaux, ${court(r.sortie)} écrits par les IA.`),
+    lecture, graphique, el('div', 'bornes douce', borne(r.colonnes[0]), borne(r.colonnes.at(-1))));
+
+  const reste = r.projets.slice(7), vus = [...r.projets.slice(0, 7), ...(reste.length ? [{ nom: 'Tous les autres', prix: reste.reduce((s, p) => s + p.prix, 0), tokens: reste.reduce((s, p) => s + p.tokens, 0) }] : [])];
+  const plus = Math.max(...vus.map(p => p.prix)) || 1;
+  $('projets').replaceChildren(...tableau('Par projet', ['Projet', 'Tokens', 'Prix API'], vus.map(p => {
+    const barre = peint(el('div', 'jauge'), couleur(p.nom));
+    barre.style.width = p.prix / plus * 100 + '%';
+    return [el('div', '', p.nom, barre), court(p.tokens), cout(p.prix)];
+  })));
+  $('modeles').replaceChildren(...tableau('Par modèle', ['Modèle', 'Réponses', 'Tokens', 'Prix API'], r.modeles.map(m => [
+    m.ia === 'Claude' ? m.nom : el('div', '', m.nom, el('div', 'douce', `dans ${m.ia}`)), m.reponses.toLocaleString('fr-FR'), court(m.tokens), m.prixInconnu ? 'prix inconnu' : m.prix ? dollars(m.prix) : 'gratuit'])),
+    ...(DONNEES.conseil_modele ? [el('p', 'astuce douce', DONNEES.conseil_modele.texte)] : []));
+  $('gourmandes').replaceChildren(...tableau('Les conversations les plus gourmandes', ['Conversation', 'Réponses', 'Tokens', 'Prix API'], r.conversations.slice(0, 5).map(c => [
+    el('div', '', DONNEES.titres[c.numero] ?? 'Sans titre', el('div', 'douce', c.projet)), c.reponses.toLocaleString('fr-FR'), court(c.tokens), cout(c.prix)])),
+    el('p', 'astuce douce', 'Claude relit toute la conversation à chaque message. Pour un nouveau sujet, une nouvelle conversation pèse beaucoup moins.'));
+  $('note').textContent = `Ce n’est pas une facture : tu paies seulement tes abonnements. Le prix est calculé réponse par réponse avec les tarifs publics de l’API au 27 décembre 2026, en dollars et sans taxes.${r.prixInconnu ? ' Les modèles au prix inconnu ne sont pas dans le total.' : ''}`;
+}
+
+let peindreVerre = preparerVerre($('toile')), montee = 0;
+document.documentElement.classList.toggle('sans-verre', !peindreVerre);
+$('toile').addEventListener('webglcontextlost', () => { peindreVerre = null; document.documentElement.classList.add('sans-verre'); });
+
+function peindre(temps = 1.5, zone = null) {
+  if (!peindreVerre) return;
+  const formes = [...document.querySelectorAll('[data-verre]')].map(e => {
+    const b = e.getBoundingClientRect(), reste = e.dataset.reste;
+    return { x: b.left + scrollX, y: b.top + scrollY, l: b.width, h: b.height, rayon: parseFloat(getComputedStyle(e).borderRadius), niveau: reste === undefined ? -1 : reste / 100, couleur: eau(reste ?? 100), profond: eauProfonde(reste ?? 100),
+      opacite: reste === undefined ? (e.id === 'choix' ? .36 : sombre.matches ? .6 : .6) : sombre.matches ? .42 : .34 };
+  }).filter(f => f.l);
+  // Le fond est un ciel : bleu quand Claude est plein, violet à la moitié, coucher de soleil quand il se vide
+  const s = 160 * (1 - Math.min(100, ...[...$('claude').children].map(c => +c.dataset.reste)) / 100);
+  const couleurs = sombre.matches
+    ? [`oklch(.17 .05 ${250 + s})`, `oklch(.29 .11 ${268 + s})`, `oklch(.44 .13 ${232 + s})`, `oklch(.38 .14 ${308 + s * .7})`]
+    : [`oklch(.94 .04 ${225 + s})`, `oklch(.8 .12 ${258 + s})`, `oklch(.87 .1 ${215 + s})`, `oklch(.83 .11 ${312 + s * .7})`];
+  peindreVerre({ formes, couleurs, sombre: sombre.matches, montee, temps, hauteur: Math.max(document.body.offsetHeight, innerHeight), zone });
+}
+
+function remplir() {
+  if (!peindreVerre || matchMedia('(prefers-reduced-motion: reduce)').matches) { montee = 1; return peindre(); }
+  const debut = performance.now(), zone = $('secours').getBoundingClientRect().bottom + scrollY + 40;
+  // Une fenêtre cachée n'est pas animée : un réservoir vide à côté de « 92 % » serait faux
+  setTimeout(() => { montee = 1; peindre(); }, 1800);
+  requestAnimationFrame(function image(maintenant) {
+    if (montee === 1) return;
+    const t = Math.min(1, Math.max(0, maintenant - debut) / 1500);
+    montee = 1 - (1 - t) ** 3;
+    peindre(1.5 * t, montee > .02 && t < 1 ? zone : null);
+    if (t < 1) requestAnimationFrame(image);
+  });
+}
+
+let vu = '';
+function dessiner() {
+  if (typeof DONNEES === 'undefined') { montee = 1; return peindre(); }
+  const { quotas, pannes, lignes } = DONNEES, releve = new Date(DONNEES.releve), vieux = Date.now() - releve > 30 * 6e4;
+  if (vu === DONNEES.releve + vieux) return;  // ne touche à rien pendant que tu lis
+  const premier = !vu;
+  vu = DONNEES.releve + vieux;
+  $('vide').textContent = quotas.length || lignes.length ? '' : 'Aucun quota lisible. Vérifie que CodexBar est ouvert.';
+  $('releve').textContent = `Relevé ${moment(releve)}${vieux ? ', les chiffres ont pu changer' : ''}`;
+  $('releve').className = vieux ? 'vieux' : '';
+  $('panne').textContent = pannes.length ? `Sans réponse au dernier relevé : ${pannes.join(', ')}.${quotas.length ? ' Le dernier chiffre connu reste affiché.' : ''}` : '';
+  $('conseil').textContent = DONNEES.conseil?.texte ?? 'Ce qu’il te reste';
+  $('claude').replaceChildren(...quotas.filter(q => q.ia === 'Claude').map(cuve));
+  $('secours').replaceChildren(...quotas.filter(q => q.ia !== 'Claude').map(cuve));
+  $('utilisation').hidden = !lignes.length;
+  if (lignes.length) {
+    rangs = new Map(additionner(lignes, lignes[0][0].slice(0, 10), jourISO(new Date())).projets.map((p, i) => [p.nom, i]));
+    for (const id of ['du', 'au']) { $(id).min = lignes[0][0].slice(0, 10); $(id).max = jourISO(new Date()); $(id).value ||= id === 'du' ? $(id).min : $(id).max; }
+    dessinerUtilisation();
+  }
+  premier ? remplir() : peindre();
+}
+
+$('utilisation').addEventListener('change', e => { if (e.target.type === 'radio' || ($('du').value && $('au').value)) dessinerUtilisation(); });
+// les panneaux aussi : l'un d'eux peut changer de hauteur sans que la page change de hauteur
+const suivre = new ResizeObserver(() => peindre());
+for (const e of [document.body, ...document.querySelectorAll('.panneau')]) suivre.observe(e);
+sombre.addEventListener('change', () => { vu = ''; dessiner(); });
+
+function relire() {  // une page ouverte depuis le disque ne peut lire qu'un script
+  const s = el('script');
+  s.src = 'donnees.js?' + Date.now();
+  s.onload = s.onerror = () => { s.remove(); dessiner(); };
+  document.head.append(s);
+}
+relire();
+setInterval(relire, 60_000);
+</script>
+</body>
+</html>

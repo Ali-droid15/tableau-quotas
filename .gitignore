@@ -1,0 +1,8 @@
+donnees.js
+iphone.json
+bureau.json
+memoire.db*
+*.tmp
+.DS_Store
+__pycache__/
+.claude/
