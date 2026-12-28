@@ -270,7 +270,8 @@ def lire_claude(base, maison):
     # les plus anciens d'abord : une conversation copiée garde le projet de l'original
     def naissance(f):
         try:
-            return f.stat().st_birthtime
+            s = f.stat()
+            return getattr(s, "st_birthtime", s.st_ctime)  # Linux, où tournent les tests en ligne, n'a pas la date de création
         except FileNotFoundError:  # conversation supprimée pendant le relevé
             return 0
     for f in sorted(maison.glob(".claude/projects/**/*.jsonl"), key=naissance):

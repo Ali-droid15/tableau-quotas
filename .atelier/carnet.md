@@ -15,6 +15,7 @@ Montrer ce qu'il reste sur tes abonnements IA (Claude, Antigravity, Copilot) et 
 
 ## Comment tester
 `/usr/bin/python3 -m unittest` (le Python du Mac, celui de la mise à jour automatique), `node --test`, et `swiftc -typecheck -swift-version 5 resume.swift`.
+En ligne : CircleCI (Linux, `ci.sh`) d'abord, GitHub en réserve. Chacun n'écoute que ses branches `ci/<service>/…`. GitHub teste aussi sur un vrai Mac à chaque demande de fusion et sur `main`.
 Pour voir la page sans rien installer : ouvrir `index.html?demo` (faux chiffres de `demo.js`).
 
 ## Pièges déjà rencontrés
@@ -22,6 +23,7 @@ Pour voir la page sans rien installer : ouvrir `index.html?demo` (faux chiffres 
 - macOS protège le Bureau des programmes lancés en arrière-plan : `installer.sh` copie donc tout dans `~/Library/Application Support/Tableau quotas`.
 - Deux alertes au même identifiant : la seconde remplace la première sans bannière.
 - Tout texte qui change au survol du graphique doit garder une hauteur fixe, sinon les barres bougent sous la souris.
+- Linux ne connaît pas la date de création d'un fichier (`st_birthtime`). Le tableau ne sert que sur Mac, mais ses tests doivent passer sous Linux aussi.
 - Après un changement de prix dans `PRIX`, effacer `memoire.db` pour tout recalculer.
 
 ## En cours
