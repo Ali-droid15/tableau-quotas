@@ -46,7 +46,7 @@ cp "$ici/logo.icns" "$app/Contents/Resources/"
 # Attention : macOS retient pour toujours le premier logo vu pour un CFBundleIdentifier. Changer de logo oblige à changer d'identifiant, donc à redonner les autorisations.
 codesign --force --sign - "$app"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
-for f in collecteur.py index.html calculs.js verre.js "Quotas IA.js"; do [[ -e "$ici/$f" ]] && cp "$ici/$f" "$la/"; done
+for f in collecteur.py index.html calculs.js verre.js demo.js "Quotas IA.js"; do [[ -e "$ici/$f" ]] && cp "$ici/$f" "$la/"; done
 
 agent() {  # nom, réglages propres, puis la commande
   local nom=$1 reglages=$2; shift 2
