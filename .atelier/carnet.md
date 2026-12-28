@@ -6,7 +6,7 @@ Ce carnet est public. Il raconte le projet à ceux qui le reprennent, humains ou
 Montrer ce qu'il reste sur tes abonnements IA (Claude, Antigravity, Copilot) et à quoi ils ont servi. Tout reste sur ton Mac. Pour des étudiants et des curieux qui n'ouvrent jamais le terminal une fois l'installation faite.
 
 ## Choix faits, et pourquoi
-- **Vie privée d'abord.** Le collecteur lit des compteurs, des dates et des noms de dossiers, jamais le texte des conversations. Seule exception : le titre donné à une conversation Claude. Rien ne part sur Internet.
+- **Vie privée d'abord.** Le collecteur ouvre les journaux des IA et n'en garde que des compteurs, des dates, des noms de modèles et de dossiers. Jamais le texte des conversations. Seule exception : le titre donné à une conversation Claude. Rien ne part sur Internet.
 - **Les noms de projets restent sur le Mac.** `pour_iphone()` liste à la main ce qui peut sortir. Ne jamais y recopier tout le dictionnaire. Le fond d'écran non plus n'affiche aucun nom : tout le monde le voit.
 - **Aucune dépendance.** Le Python du Mac, une page HTML, un petit programme Swift. Rien à mettre à jour.
 - **CodexBar lit les quotas.** Il sait déjà le faire pour des dizaines d'IA. On ne recopie que les compteurs, jamais le compte ni l'adresse.

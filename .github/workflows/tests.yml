@@ -1,0 +1,14 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: macos-latest  # le résumé du fond d'écran ne se compile que sur Mac
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: /usr/bin/python3 -m unittest
+      - run: node --test
+      - run: swiftc -typecheck -swift-version 5 resume.swift
+      - run: zsh -n installer.sh
