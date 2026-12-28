@@ -234,7 +234,7 @@ function dessinerUtilisation() {
   graphique.ariaLabel = [...lecture.children].map(p => p.textContent).join(' : ');
   const borne = c => el('span', '', parHeure ? `${+c.cle.slice(11)}\u00a0h` : jour(midi(c.cle), { day: 'numeric', month: 'long' }));
   $('bilan').replaceChildren(
-    el('div', 'totaux', ...(r.mesure === 'prix' ? [grand(dollars(r.prix), 'le prix si tu étais passé par l’API')] : []), grand(court(r.tokens), 'tokens'), grand(r.reponses.toLocaleString('fr-FR'), 'réponses')),
+    el('div', 'totaux', ...(r.mesure === 'prix' ? [grand(dollars(r.prix), 'le prix si tu étais passé par l’API')] : []), grand(court(r.tokens), 'tokens'), grand(r.reponses.toLocaleString('fr-FR'), r.reponses > 1 ? 'réponses' : 'réponse')),
     el('p', 'detail douce', `${court(r.relu)} relus de mémoire, ${court(r.memoire)} mis en mémoire, ${court(r.neuf)} nouveaux, ${court(r.sortie)} écrits par les IA.`),
     lecture, graphique, el('div', 'bornes douce', borne(r.colonnes[0]), borne(r.colonnes.at(-1))));
 
